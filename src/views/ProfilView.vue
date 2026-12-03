@@ -1,6 +1,6 @@
 <script setup>
-// Sementara memakai data tetap, sama seperti AppTopbar. Modul 6 menggantinya dengan Pinia.
-const user = { name: "Admin Laboratorium", role: "admin" };
+import { useAuthStore } from '@/stores/auth'
+const auth = useAuthStore()
 </script>
 
 <template>
@@ -12,8 +12,8 @@ const user = { name: "Admin Laboratorium", role: "admin" };
       </div>
     </div>
     <div class="card">
-      <p><strong>Nama:</strong> {{ user.name }}</p>
-      <p><strong>Peran:</strong> {{ user.role }}</p>
+      <p><strong>Nama:</strong> {{ auth.user?.name }}</p>
+      <p><strong>Peran:</strong> {{ auth.user?.role }}</p>
     </div>
   </div>
 </template>

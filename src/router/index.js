@@ -1,13 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 import LoginView from '@/views/LoginView.vue'
 
 const routes = [
-  { path: '/login', name: 'login', component: LoginView, meta: { title: 'Masuk' } },
+  { path: '/login', name: 'login', component: LoginView, meta: { title: 'Masuk', guest: true } },
   {
     // Semua halaman di dalam "children" memakai AppLayout (menu samping + bilah atas)
     path: '/',
     component: AppLayout,
+    meta: { requiresAuth: true },
     children: [
       { path: '', name: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: 'Dasbor' } },
       { path: 'alat', name: 'alat', component: () => import('@/views/alat/AlatListView.vue'), meta: { title: 'Data Alat' } },
@@ -26,6 +28,18 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 }),
+})
+
+// Guard: halaman di dalam aplikasi wajib masuk, halaman login hanya untuk tamu
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+
+  if (to.matched.some((r) => r.meta.requiresAuth) && !auth.isLoggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.guest && auth.isLoggedIn) {
+    return { name: 'dashboard' }
+  }
 })
 
 // Ubah judul tab peramban sesuai halaman
