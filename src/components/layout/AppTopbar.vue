@@ -1,5 +1,14 @@
 <script setup>
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
+
+const route = useRoute()
+const crumbs = computed(() =>
+  route.matched
+    .filter((r) => r.meta?.title)
+    .map((r) => ({ title: r.meta.title, to: r.path || '/' })),
+)
+
 import AppIcon from '@/components/base/AppIcon.vue'
 import StatusBadge from '@/components/base/StatusBadge.vue'
 
@@ -20,7 +29,16 @@ function keluar() {
     <button class="menu-btn" aria-label="Buka menu" @click="emit('toggle-menu')">
       <AppIcon name="menu" />
     </button>
-    <h2 class="title">{{ title }}</h2>
+    <div class="title-wrap">
+      <h2 class="title">{{ title }}</h2>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <RouterLink to="/">Beranda</RouterLink>
+        <template v-for="c in crumbs" :key="c.to">
+          <span> / </span>
+          <span>{{ c.title }}</span>
+        </template>
+      </nav>
+    </div>
 
     <div class="user">
       <div class="user-info">
@@ -61,4 +79,7 @@ function keluar() {
   .user-info, .logout span { display: none; }
   .topbar { padding: 0 var(--space-4); }
 }
+.title-wrap { display: flex; flex-direction: column; line-height: 1.2; }
+.crumbs { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.crumbs a { color: var(--color-primary); }
 </style>

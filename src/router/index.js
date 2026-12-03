@@ -16,6 +16,7 @@ const routes = [
       { path: 'kategori', name: 'kategori', component: () => import('@/views/KategoriView.vue'), meta: { title: 'Kategori' } },
       { path: 'peminjaman', name: 'peminjaman', component: () => import('@/views/peminjaman/PeminjamanListView.vue'), meta: { title: 'Peminjaman' } },
       { path: 'peminjaman/tambah', name: 'peminjaman-tambah', component: () => import('@/views/peminjaman/PeminjamanFormView.vue'), meta: { title: 'Catat Peminjaman' } },
+      { path: 'profil', name: 'profil', component: () => import('@/views/ProfilView.vue'), meta: { title: 'Profil' } },
     ],
   },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue'), meta: { title: 'Halaman Tidak Ditemukan' } },
