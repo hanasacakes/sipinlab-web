@@ -1,9 +1,10 @@
 <script setup>
 import { onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { getAlat } from '@/services/alatService'
 import { getKategori } from '@/services/kategoriService'
 import { pesanGalat } from '@/utils/errors'
+import { opsiKondisi } from '@/utils/format'
 import AppIcon from '@/components/base/AppIcon.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
@@ -14,6 +15,7 @@ import EmptyState from '@/components/base/EmptyState.vue'
 import AlertMessage from '@/components/base/AlertMessage.vue'
 
 const router = useRouter()
+const route = useRoute()
 
 const daftarAlat = ref([])
 const meta = ref({ current_page: 1, last_page: 1, total: 0 })
@@ -22,11 +24,27 @@ const loading = ref(false)
 const galat = ref('')
 
 // Parameter pencarian yang dikirim ke API
-const filter = reactive({ search: '', kategori_id: '', page: 1 })
+const filter = reactive({
+  search: route.query.search ?? '',
+  kategori_id: route.query.kategori_id ?? '',
+  kondisi: route.query.kondisi ?? '',
+  page: Number(route.query.page) || 1,
+})
+
+// Simpan filter ke URL tanpa menambah riwayat peramban
+function sinkronUrl() {
+  const query = {}
+  if (filter.search) query.search = filter.search
+  if (filter.kategori_id !== '') query.kategori_id = filter.kategori_id
+  if (filter.kondisi) query.kondisi = filter.kondisi
+  if (filter.page > 1) query.page = filter.page
+  router.replace({ query })
+}
 
 async function muatAlat() {
   loading.value = true
   galat.value = ''
+  sinkronUrl()
   try {
     const hasil = await getAlat({ ...filter, per_page: 8 })
     daftarAlat.value = hasil.data
@@ -57,7 +75,7 @@ watch(
 )
 
 watch(
-  () => filter.kategori_id,
+  () => [filter.kategori_id, filter.kondisi],
   () => {
     filter.page = 1
     muatAlat()
@@ -91,6 +109,7 @@ onMounted(() => {
       <div class="toolbar">
         <BaseInput v-model="filter.search" placeholder="Cari nama, kode, atau merek…" />
         <BaseSelect v-model="filter.kategori_id" :options="opsiKategori" placeholder="Semua kategori" />
+        <BaseSelect v-model="filter.kondisi" :options="opsiKondisi" placeholder="Semua kondisi" />
       </div>
 
       <AlertMessage :message="galat" />
@@ -117,7 +136,7 @@ onMounted(() => {
               <td>{{ alat.kategori?.nama }}</td>
               <td>{{ alat.lokasi }}</td>
               <td class="text-right">
-                <strong>{{ alat.jumlah_tersedia }}</strong>
+                <strong :class="{ 'stok-habis': alat.jumlah_tersedia === 0 }">{{ alat.jumlah_tersedia }}</strong>
                 <span class="text-muted"> / {{ alat.jumlah_total }}</span>
               </td>
               <td><StatusBadge :value="alat.kondisi" /></td>
@@ -136,4 +155,5 @@ onMounted(() => {
 <style scoped>
 .memuat { opacity: 0.5; }
 code { font-size: var(--font-size-xs); background: var(--color-bg); padding: 2px 6px; border-radius: var(--radius-sm); }
+.stok-habis { color: var(--color-danger); }
 </style>
