@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useToastStore } from '@/stores/toast'
+import { useConfirmStore } from '@/stores/confirm'
 import { createAlat, getAlatById, updateAlat } from '@/services/alatService'
 import { getKategori } from '@/services/kategoriService'
 import { galatValidasi, pesanGalat } from '@/utils/errors'
@@ -16,6 +17,7 @@ const props = defineProps({ id: { type: String, default: null } })
 
 const router = useRouter()
 const toast = useToastStore()
+const konfirmasi = useConfirmStore()
 const modeUbah = computed(() => Boolean(props.id))
 
 const form = reactive({
@@ -27,6 +29,33 @@ const galat = ref('')
 const opsiKategori = ref([])
 const menyimpan = ref(false)
 const infoStok = ref('')
+
+// --- Peringatan keluar tanpa menyimpan ---
+// Foto isi formulir saat awal; bila berbeda dengan sekarang, berarti ada perubahan
+let awal = JSON.stringify(form)
+let sudahSimpan = false
+const adaPerubahan = () => JSON.stringify(form) !== awal
+
+onBeforeRouteLeave(async () => {
+  if (sudahSimpan || !adaPerubahan()) return true
+  // Mengembalikan false membatalkan perpindahan halaman
+  return await konfirmasi.tanya({
+    judul: 'Tinggalkan halaman?',
+    pesan: 'Perubahan yang belum disimpan akan hilang.',
+    teksYa: 'Tinggalkan',
+    teksTidak: 'Tetap di sini',
+  })
+})
+
+// Tambahan: peringatan bawaan peramban saat tab ditutup atau dimuat ulang
+function cegahTutupTab(e) {
+  if (!sudahSimpan && adaPerubahan()) {
+    e.preventDefault()
+    e.returnValue = ''
+  }
+}
+onMounted(() => window.addEventListener('beforeunload', cegahTutupTab))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', cegahTutupTab))
 
 // Validasi sisi klien: cegah kiriman yang jelas salah sebelum ke server
 function validasiKlien() {
@@ -48,6 +77,7 @@ async function simpan() {
     const payload = { ...form, jumlah_total: Number(form.jumlah_total) }
     const hasil = modeUbah.value ? await updateAlat(props.id, payload) : await createAlat(payload)
     toast.success(hasil.message)
+    sudahSimpan = true
     router.push({ name: 'alat' })
   } catch (error) {
     // Galat 422 dari Laravel ditampilkan di bawah kolom masing-masing
@@ -75,6 +105,7 @@ onMounted(async () => {
         kondisi: alat.kondisi,
         keterangan: alat.keterangan ?? '',
       })
+      awal = JSON.stringify(form)
       const dipinjam = alat.jumlah_total - alat.jumlah_tersedia
       infoStok.value = `${alat.jumlah_tersedia} unit tersedia, ${dipinjam} unit sedang dipinjam.`
     }

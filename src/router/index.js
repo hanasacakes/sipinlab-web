@@ -14,6 +14,7 @@ const routes = [
       { path: '', name: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: 'Dasbor' } },
       { path: 'alat', name: 'alat', component: () => import('@/views/alat/AlatListView.vue'), meta: { title: 'Data Alat' } },
       { path: 'alat/tambah', name: 'alat-tambah', component: () => import('@/views/alat/AlatFormView.vue'), meta: { title: 'Tambah Alat' } },
+      { path: 'alat/:id(\\d+)', name: 'alat-detail', component: () => import('@/views/alat/AlatDetailView.vue'), props: true, meta: { title: 'Detail Alat' } },
       { path: 'alat/:id/ubah', name: 'alat-ubah', component: () => import('@/views/alat/AlatFormView.vue'), props: true, meta: { title: 'Ubah Alat' } },
       { path: 'kategori', name: 'kategori', component: () => import('@/views/KategoriView.vue'), meta: { title: 'Kategori' } },
       { path: 'peminjaman', name: 'peminjaman', component: () => import('@/views/peminjaman/PeminjamanListView.vue'), meta: { title: 'Peminjaman' } },

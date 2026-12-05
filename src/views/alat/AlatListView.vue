@@ -6,6 +6,7 @@ import { getKategori } from '@/services/kategoriService'
 import { pesanGalat } from '@/utils/errors'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
+import { useConfirmStore } from '@/stores/confirm'
 import { opsiKondisi } from '@/utils/format'
 import AppIcon from '@/components/base/AppIcon.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -20,6 +21,7 @@ const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 const toast = useToastStore()
+const konfirmasi = useConfirmStore()
 
 const daftarAlat = ref([])
 const meta = ref({ current_page: 1, last_page: 1, total: 0 })
@@ -92,7 +94,12 @@ function gantiHalaman(halaman) {
 }
 
 async function hapus(alat) {
-  if (!confirm(`Hapus alat "${alat.nama}"?`)) return
+    const ya = await konfirmasi.tanya({
+    judul: 'Hapus alat',
+    pesan: `Hapus alat "${alat.nama}"? Tindakan ini tidak dapat dibatalkan.`,
+    teksYa: 'Hapus',
+  })
+  if (!ya) return
   try {
     const hasil = await deleteAlat(alat.id)
     toast.success(hasil.message)
@@ -158,6 +165,7 @@ onMounted(() => {
               <td><StatusBadge :value="alat.kondisi" /></td>
               <td>
               <div class="actions">
+                <BaseButton variant="secondary" size="sm" @click="router.push(`/alat/${alat.id}`)">Detail</BaseButton>
                 <BaseButton variant="secondary" size="sm" @click="router.push(`/alat/${alat.id}/ubah`)">
                   <AppIcon name="edit" :size="16" /> Ubah
                 </BaseButton>

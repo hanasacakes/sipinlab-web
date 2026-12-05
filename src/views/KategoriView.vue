@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
+import { useConfirmStore } from '@/stores/confirm'
 import { createKategori, deleteKategori, getKategori, updateKategori } from '@/services/kategoriService'
 import { galatValidasi, pesanGalat } from '@/utils/errors'
 import AppIcon from '@/components/base/AppIcon.vue'
@@ -11,6 +12,7 @@ import AlertMessage from '@/components/base/AlertMessage.vue'
 
 const auth = useAuthStore()
 const toast = useToastStore()
+const konfirmasi = useConfirmStore()
 
 const daftar = ref([])
 const loading = ref(true)
@@ -60,7 +62,12 @@ async function simpan() {
 }
 
 async function hapus(k) {
-  if (!confirm(`Hapus kategori "${k.nama}"?`)) return
+    const ya = await konfirmasi.tanya({
+    judul: 'Hapus kategori',
+    pesan: `Hapus kategori "${k.nama}"? Tindakan ini tidak dapat dibatalkan.`,
+    teksYa: 'Hapus',
+  })
+  if (!ya) return
   try {
     const hasil = await deleteKategori(k.id)
     toast.success(hasil.message)
