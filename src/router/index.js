@@ -22,6 +22,14 @@ const routes = [
       { path: 'profil', name: 'profil', component: () => import('@/views/ProfilView.vue'), meta: { title: 'Profil' } },
     ],
   },
+    {
+    // Di luar AppLayout agar sidebar dan bilah atas tidak ikut tercetak
+    path: '/peminjaman/:id(\\d+)/bukti',
+    name: 'peminjaman-bukti',
+    component: () => import('@/views/peminjaman/BuktiPeminjamanView.vue'),
+    props: true,
+    meta: { title: 'Bukti Peminjaman', requiresAuth: true },
+  },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue'), meta: { title: 'Halaman Tidak Ditemukan' } },
 ]
 
