@@ -25,7 +25,17 @@ export default defineConfig({
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+                    { src: 'pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        // Pintasan saat ikon aplikasi diklik kanan atau ditekan lama
+        shortcuts: [
+          {
+            name: 'Catat Peminjaman',
+            short_name: 'Peminjaman',
+            description: 'Catat peminjaman alat baru',
+            url: '/peminjaman/tambah',
+            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          },
         ],
       },
       workbox: {
@@ -34,6 +44,15 @@ export default defineConfig({
         // Rute SPA (/alat, /peminjaman, ...) tetap terbuka saat luring
         navigateFallback: '/index.html',
         runtimeCaching: [
+          {
+            // Kategori jarang berubah: tampilkan cache dulu, perbarui di latar belakang
+            urlPattern: ({ url, request }) => url.pathname === '/api/kategori' && request.method === 'GET',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'sipinlab-api',
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // Permintaan GET ke API: coba jaringan dulu, bila gagal pakai tembolok
             urlPattern: ({ url, request }) => url.pathname.startsWith('/api/') && request.method === 'GET',
